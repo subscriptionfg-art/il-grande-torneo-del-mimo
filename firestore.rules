@@ -17,6 +17,11 @@ service cloud.firestore {
           && request.resource.data.name.size() <= 50;
         allow update, delete: if admin();
       }
+      match /tickets/{token} {
+        allow get: if signedIn() && resource.data.active == true && resource.data.expires > request.time.toMillis();
+        allow list: if false;
+        allow create, update, delete: if admin();
+      }
       match /secrets/{uid} {
         allow read: if signedIn() && (request.auth.uid == uid || admin());
         allow write: if admin();

@@ -30,3 +30,12 @@ Carica un CSV UTF-8 con intestazioni `frase,indizi`. `indizi` può essere vuoto 
 - Non eliminare il database esistente. Le iscrizioni e le squadre del vecchio torneo di prova possono essere presenti: usa un nuovo codice torneo, per esempio `serata-mimo-finale`, su tutti i dispositivi.
 - Le regole Firestore devono essere pubblicate **prima** di provare l'iscrizione.
 - Non è un sistema anti-frode per premi di valore economico: per quello servono codici monouso e controllo server.
+
+## Novità: QR, mimo nominato e giocatori manuali
+- Barra superiore per passare velocemente tra **Organizzatore**, **Pubblico** e **Mimo**. L'accesso organizzatore rimane attivo nel browser, finché non esci.
+- **Aggiungi partecipante** consente di registrare chi non ha smartphone. Puoi rinominare o eliminare i partecipanti manuali non ancora estratti.
+- **Aggiungi 8 giocatori di prova** crea iscritti fittizi; rimuovili prima del torneo.
+- **Mostra QR pubblico** genera il QR fisso per iscrizione e tabellone.
+- Per il mimo: importa il CSV, estrai una frase, scegli il giocatore dal menu **Nomina il mimo**, poi clicca **Genera QR della frase**. Il QR dura 10 minuti; puoi revocarlo. In alternativa **Mostra frase sul mio dispositivo** per chi non ha telefono.
+- Il QR è un link riservato: chiunque lo possieda può leggere la frase finché è valido. Mostralo solo al mimo. Il QR utilizza la libreria JavaScript `qrcodejs` caricata da cdnjs; richiede una connessione Internet.
+- Pubblica le nuove regole `firestore.rules` per abilitare i QR temporanei e le iscrizioni manuali.
