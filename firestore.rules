@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 'aiHdn23zMcQRzqd8OYjjXafgfB82'; }
+    function signedIn() { return request.auth != null; }
+    match /tournaments/{room} {
+      allow read: if signedIn();
+      allow create, update, delete: if admin();
+      match /secrets/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || admin());
+        allow write: if admin();
+      }
+      match /ballots/{ballotId} {
+        allow read: if admin();
+        allow create: if signedIn()
+          && ballotId == request.auth.uid + '_' + request.resource.data.category
+          && request.resource.data.keys().hasOnly(['category','candidate','uid'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.category in ['bravo','divertente']
+          && get(/databases/$(database)/documents/tournaments/$(room)).data.voting == true
+          && request.resource.data.candidate in get(/databases/$(database)/documents/tournaments/$(room)).data.candidates;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
