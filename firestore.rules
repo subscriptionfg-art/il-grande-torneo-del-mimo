@@ -6,6 +6,17 @@ service cloud.firestore {
     match /tournaments/{room} {
       allow read: if signedIn();
       allow create, update, delete: if admin();
+      match /registrations/{uid} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid','name','status'])
+          && request.resource.data.uid == uid
+          && request.resource.data.status == 'available'
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 50;
+        allow update, delete: if admin();
+      }
       match /secrets/{uid} {
         allow read: if signedIn() && (request.auth.uid == uid || admin());
         allow write: if admin();
